@@ -67,23 +67,14 @@ describe('loadMunicipalities', () => {
             expect(gemeente.feature).toEqual(feature('Utrecht'));
         });
 
-        it('lowercases the name', async () => {
-            await expect(valueOf('Utrecht')).resolves.toBe('utrecht');
-        });
-
-        it('drops spaces, hyphens and apostrophes', async () => {
-            await expect(valueOf('Bergen op Zoom')).resolves.toBe('bergenopzoom');
-            await expect(valueOf('Berkel-Enschot')).resolves.toBe('berkelenschot');
-            await expect(valueOf("'s-Gravenhage")).resolves.toBe('sgravenhage');
-        });
-
-        it('strips diacritics', async () => {
-            await expect(valueOf('Súdwest')).resolves.toBe('sudwest');
-            await expect(valueOf('Terneuzen-Zaamslag')).resolves.toBe('terneuzenzaamslag');
-        });
-
-        it('keeps digits', async () => {
-            await expect(valueOf('Gemeente 2')).resolves.toBe('gemeente2');
+        it.each([
+            'Utrecht',
+            'Bergen op Zoom',
+            "'s-Gravenhage",
+            'Súdwest',
+            'Hengelo (O.)',
+        ])('uses the name %s unchanged as the facet value', async (name) => {
+            await expect(valueOf(name)).resolves.toBe(name);
         });
 
         it.each([
@@ -107,11 +98,11 @@ describe('loadMunicipalities', () => {
             await expect(valueOf('Ilpendam')).resolves.toBe('iipendam');
         });
 
-        it('normalises names that are not exceptions instead of dropping them', async () => {
+        it('keeps names that are not exceptions instead of dropping them', async () => {
             vi.mocked(fetch).mockResolvedValue(collection('Nuenen, Gerwen en Nederwetten', 'Bergen op Zoom'));
 
             expect((await loadMunicipalities()).map((gemeente) => gemeente.value))
-                .toEqual(['nuenen', 'bergenopzoom']);
+                .toEqual(['nuenen', 'Bergen op Zoom']);
         });
     });
 });
